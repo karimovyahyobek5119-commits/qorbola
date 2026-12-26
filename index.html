@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qorbola yasash</title>
+<meta name="claude:search" content="Qorbola yasash o'yini: a snowman builder game in Uzbek. The player rolls three snowballs, picks a hat, nose, scarf, face and hands, then sends the snowman to a friend with a New Year greeting. A dusk winter village scene with falling snow, made to run as a Telegram Mini App.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b2352;--mute:#645c8a;--red:#d8263f;--snow:#fff;--ice:#e6ebfb}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#3a3379;color:var(--ink);font:17px/1.4 Fredoka,"Trebuchet MS",sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:14px;background:var(--ice)}
+:focus-visible{outline:3px solid #ff9f1c;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:flex;flex-direction:column;position:relative}
+#scene{flex:1;min-height:170px;position:relative;overflow:hidden}
+#back,#front{position:absolute;inset:0;width:100%;height:100%}
+#front:focus{outline:0}#front{overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+h1{position:absolute;z-index:2;top:14px;left:16px;right:16px;margin:0;text-align:center;color:#fff;font-size:clamp(24px,6vw,34px);font-weight:600;line-height:1.1;text-shadow:0 2px 0 #2b235266;pointer-events:none}
+#bubble{position:absolute;z-index:2;left:50%;top:62px;translate:-50% 0;width:min(88%,420px);background:#fff;border-radius:20px;padding:12px 18px;text-align:center;overflow-wrap:anywhere;box-shadow:0 5px 0 #2b235233}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-11px;border:11px solid transparent;border-top-color:#fff;border-bottom:0}
+#bubble b{display:block;font-weight:600}
+#man.jump{animation:jump .6s}
+@keyframes jump{30%{transform:translateY(-34px)}60%{transform:translateY(0)}78%{transform:translateY(-10px)}}
+</style>
+<div id="app">
+<div id="scene">
+<svg id="back" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3a3379"/><stop offset=".55" stop-color="#8a5aa6"/><stop offset=".85" stop-color="#f29a9c"/></linearGradient>
+<linearGradient id="h1g" x2="0" y2="1"><stop stop-color="#b9a5dc"/><stop offset="1" stop-color="#d9c9ec"/></linearGradient>
+<linearGradient id="h2g" x2="0" y2="1"><stop stop-color="#cfc8f0"/><stop offset="1" stop-color="#e9e6fb"/></linearGradient>
+<g id="tree"><path d="M-5 0h10v-16h-10z" fill="#4a2f4f"/><path d="M0-120 28-72H16L38-40H22L46-10H-46L-22-40H-38L-16-72H-28Z" fill="#355a72"/><path d="M0-120 28-72H16L38-40H22L46-10H6Z" fill="#284860"/><path d="M0-120 17-91Q6-82-2-92-10-84-17-91ZM-16-72-29-54Q-14-46-4-58 8-46 27-56L16-72Z" fill="#f4f3ff"/></g>
+<g id="house"><path d="M-46 0V-46H46V0Z" fill="#a8485a"/><path d="M14 0V-46H46V0Z" fill="#8b364c"/><path d="M-60-42 0-92 60-42Q48-34 38-42 26-34 14-42 0-34-12-42-26-34-38-42-50-34-60-42Z" fill="#fbfaff"/><path d="M22-88h14v26l-14-12z" fill="#7a2f45"/><path d="M-32-32h22v20h-22zM22-32h16v32H22z" fill="#ffd27a"/><path d="M-21-32v20M-32-22h22" stroke="#8b364c" stroke-width="2.5"/></g>
+</defs>
+<rect width="800" height="700" fill="url(#sky)"/>
+<circle cx="590" cy="130" r="44" fill="#fff3dc"/><circle cx="577" cy="120" r="7" fill="#f0dcc4"/><circle cx="604" cy="143" r="10" fill="#f0dcc4"/>
+<g id="stars" fill="#fff"></g>
+<path d="M0 470 130 330 210 400 340 280 470 410 580 320 800 480V700H0Z" fill="#a583bd"/>
+<path d="M130 330 165 361 142 372 120 356 104 372 98 364ZM340 280 383 323 352 340 330 322 306 338 292 324ZM580 320 624 352 590 364 566 350 545 362 541 354Z" fill="#f3e4f5"/>
+<path d="M0 480Q180 420 380 480T800 460V700H0Z" fill="url(#h1g)"/>
+<use href="#tree" transform="translate(215 482) scale(.6)"/><use href="#tree" transform="translate(252 488) scale(.75)"/><use href="#tree" transform="translate(640 470) scale(.7)"/>
+<use href="#house" transform="translate(320 490) scale(.75)"/><use href="#house" transform="translate(560 488) scale(.9)"/>
+<path d="M0 560Q240 480 460 540T800 520V700H0Z" fill="url(#h2g)"/>
+<use href="#tree" transform="translate(70 570) scale(1.7)"/><use href="#tree" transform="translate(735 560) scale(1.8)"/><use href="#tree" transform="translate(160 560)"/>
+</svg>
+<svg id="front" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax meet" tabindex="0" role="img" aria-label="Qorbola. Qor to'pini barmoq yoki chap va o'ng tugmalar bilan dumalating">
+<defs>
+<radialGradient id="bg" cx=".36" cy=".3" r=".8"><stop offset=".3" stop-color="#fff"/><stop offset=".75" stop-color="#dfe3fa"/><stop offset="1" stop-color="#aeb2e2"/></radialGradient>
+<linearGradient id="gr" x2="0" y2="1"><stop stop-color="#fdfcff"/><stop offset="1" stop-color="#cdd0f1"/></linearGradient>
+</defs>
+<path d="M-2000 372Q-600 340 200 366T2400 356V900H-2000Z" fill="url(#gr)"/>
+<path id="trail" d="" stroke="#c3c7ec" stroke-width="13" stroke-linecap="round"/>
+<g id="man" style="transform-box:fill-box"></g>
+<g id="roll"></g>
+<g id="hint" fill="none" stroke="#5b4fa0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M150 424H62M76 412 62 424 76 436M250 424H338M324 412 338 424 324 436"/></g>
+</svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+<h1 id="title">Qorbola yasaymiz!</h1>
+<div id="bubble" hidden><b id="hello"></b><span id="say"></span></div>
+</div>
+
+<style>
+#panel{background:#fff;padding:14px max(16px,calc(50% - 270px)) max(12px,env(safe-area-inset-bottom));position:relative;z-index:3;max-height:62%;overflow-y:auto}
+#panel p{margin:0;text-align:center}
+.bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 4px;font-size:14px;text-align:center;color:var(--mute)}
+.bars i{display:block;height:12px;border-radius:9px;background:var(--ice);overflow:hidden;margin-bottom:4px}
+.bars i::before{content:"";display:block;height:100%;width:var(--w,0%);background:#5b4fd0;border-radius:9px}
+.tabs,.opts,.wish{display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:none}
+.tabs{gap:2px}.tabs button{flex:1 0 auto;padding:0 9px;font-size:16px;background:none;color:var(--mute)}
+.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+.opts{margin:8px 0 12px}
+.opts button{flex:1 0 78px;height:84px;padding:4px;border:3px solid transparent}
+.opts [aria-pressed=true]{border-color:var(--red);background:#fff}
+.opts svg{width:100%;height:100%;display:block}
+.row{display:flex;gap:10px}
+.row button{flex:1;padding:0 14px;min-height:52px;font-weight:500}
+.go{background:var(--red)!important;color:#fff!important;flex:2!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:14px;color:var(--mute)}
+input,textarea{width:100%;border:2px solid #cfd3ee;border-radius:12px;padding:9px 12px;background:#fff;color:var(--ink);font-size:17px;resize:none;display:block}
+.wish{margin:8px 0}.wish button{flex:none;padding:0 14px;font-size:15px}
+#write .row{margin-top:12px}
+#foot{font-size:14px;color:var(--mute);margin-top:8px!important}#foot a{color:#4a3fb8;display:inline-block;padding:4px}
+#toast{position:absolute;z-index:9;left:50%;bottom:24px;translate:-50% 0;width:max-content;max-width:88%;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;text-align:center}
+</style>
+<div id="panel">
+<section id="rolling"><p id="tip">Qor to'pini chapga-o'ngga dumalating, u kattalashadi</p>
+<div class="bars"><span><i></i>Pastki</span><span><i></i>O'rta</span><span><i></i>Bosh</span></div></section>
+<section id="dress" hidden><div class="tabs" id="tabs"></div><div class="opts" id="opts"></div>
+<div class="row"><button id="rand">Tasodifiy</button><button class="go" id="toWrite">Tabrik yozish</button></div></section>
+<section id="write" hidden>
+<div class="two"><label for="to">Kimga<input id="to" maxlength="20" placeholder="Do'stingiz ismi" autocomplete="off"></label><label for="from">Kimdan<input id="from" maxlength="20" placeholder="Ismingiz" autocomplete="off"></label></div>
+<div class="wish" id="wish"></div>
+<label for="text">Tabrik<textarea id="text" rows="2" maxlength="90"></textarea></label>
+<div class="row"><button id="backDress">Orqaga</button><button id="look">Ko'rish</button><button class="go" id="send">Yuborish</button></div></section>
+<section id="view" hidden><p id="vtip" style="margin-bottom:10px">Qorbolani bosing, u sakraydi</p><div class="row"><button id="backWrite">Orqaga</button><button class="go" id="mine">Men ham yasayman</button></div></section>
+<p id="foot">Muallif: <a id="chan" href="https://t.me/yahyobek_frilans" target="_blank" rel="noopener">Yahyobek Frilans</a></p>
+</div>
+<div id="toast" role="status" hidden></div>
+</div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+{
+// ==== SOZLAMA: Mini App havolasi, masalan 'https://t.me/qorbola_bot/oyin' ====
+const BOT_LINK = '';
+// ============================================================================
+
+const $ = i => document.getElementById(i);
+const tg = window.Telegram?.WebApp, inTg = !!tg?.initData;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+try { tg?.ready(); tg?.expand(); tg?.setHeaderColor('#3a3379'); tg?.disableVerticalSwipes(); } catch {}
+const buzz = k => { try { if (inTg) k === 'ok' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.impactOccurred('light'); } catch {} };
+
+// ---- Qorbola qismlari (400x440 maydonda) ----
+const SPOT = [{ y: 314, r: 74 }, { y: 211, r: 55 }, { y: 134, r: 41 }];
+const ball = (x, y, r, a = 0) => `<g transform="translate(${x} ${y}) scale(${r / 50})"><circle r="50" fill="url(#bg)"/><g transform="rotate(${a})" fill="#c9cdf0" opacity=".75"><ellipse cx="-24" cy="-20" rx="7" ry="4"/><ellipse cx="22" cy="-28" rx="5" ry="3"/><ellipse cx="28" cy="14" rx="8" ry="4"/><ellipse cx="-12" cy="28" rx="7" ry="4"/><ellipse cx="-34" cy="10" rx="4" ry="3"/></g></g>`;
+const pep = (x, y, a) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 9C-8 4-7-7 1-8 7-8 7-1 2-1 5 3 3 7 0 9Z" fill="none" stroke="#fff" stroke-width="2.4"/>`;
+const scarf = (c, d) => `<path d="M222 172 246 236 224 243 208 178Z" fill="${d}"/><path d="M225 238l3 11M233 236l3 11M241 233l4 11" stroke="${d}" stroke-width="4"/><path d="M160 160Q200 184 240 160Q247 172 239 180Q200 200 161 180Q153 172 160 160Z" fill="${c}"/><path d="M180 170l-3 18M202 173v18M222 169l4 17" stroke="#fff" stroke-width="5" opacity=".75"/>`;
+const eyes = '<circle cx="185" cy="126" r="5"/><circle cx="215" cy="126" r="5"/>';
+const twig = '<path d="M150 204 98 170M116 182 108 158M112 179 90 184" />', twigR = '<path d="M250 204 302 170M284 182 292 158M288 179 310 184"/>';
+const sticks = s => `<g fill="none" stroke="#6b4030" stroke-width="6" stroke-linecap="round">${s}</g>`;
+const PARTS = [
+ { n: 'Bosh kiyim', box: '138 26 132 104', v: [
+  `<path d="M160 113Q156 68 200 66 244 68 240 113 200 125 160 113Z" fill="#1d2b36"/><path d="M200 66Q244 68 240 113 222 119 206 119Q222 92 200 66Z" fill="#111c25"/><path d="M160 113Q200 125 240 113V104Q200 116 160 104Z" fill="#1f8a70"/>${pep(181, 92, -12)}${pep(219, 92, 14)}${pep(200, 86, 0)}`,
+  `<path d="M170 106 166 44Q200 34 234 44L230 106Z" fill="#33284f"/><path d="M212 39Q226 40 234 44L230 106H210Z" fill="#231a3a"/><path d="M169 88Q200 98 231 88V103Q200 112 169 103Z" fill="#d8263f"/><ellipse cx="200" cy="106" rx="52" ry="9" fill="#33284f"/>`,
+  `<path d="M163 106Q168 52 216 48 254 52 254 88 238 76 226 78 236 92 237 106Z" fill="#d8263f"/><path d="M216 48Q254 52 254 88 238 76 226 78 226 60 216 48Z" fill="#ab1730"/><rect x="156" y="98" width="88" height="19" rx="9.500" fill="#fff"/><circle cx="254" cy="93" r="11" fill="#fff"/>`,
+  `<g transform="rotate(-9 200 90)"><path d="M160 110 172 56H228L240 110Z" fill="#4f9fd4"/><path d="M212 56H228L240 110H218Z" fill="#3780b3"/><ellipse cx="200" cy="56" rx="28" ry="6" fill="#8fc8ec"/><ellipse cx="200" cy="110" rx="41" ry="7" fill="#74b7e2"/><path d="M164 106Q200 156 236 106" fill="none" stroke="#61708a" stroke-width="3"/></g>`, ''] },
+ { n: 'Burun', box: '172 116 72 44', v: [
+  '<path d="M196 132Q200 126 206 130L242 143Q216 148 198 144 192 139 196 132Z" fill="#f47b20"/><path d="M197 140Q216 145 242 143 216 148 198 144Z" fill="#cc5a0c"/><path d="M210 132l-2 6M221 137l-1 5" stroke="#cc5a0c" stroke-width="2"/>',
+  '<path d="M196 131Q214 124 224 138 230 148 240 146 226 158 212 148 200 146 196 142Z" fill="#d8263f"/><path d="M190 130h9v13h-9z" fill="#2f8f4e"/>',
+  '<circle cx="200" cy="138" r="8" fill="#d8263f"/><circle cx="197" cy="135" r="2.500" fill="#fff"/>',
+  '<ellipse cx="203" cy="139" rx="12" ry="9" fill="#7a4a8c"/><path d="M193 134q-4-6 2-9" stroke="#2f8f4e" stroke-width="4" fill="none"/>'] },
+ { n: 'Sharf', box: '148 150 104 106', v: [scarf('#d8263f', '#ab1730'), scarf('#f2b01e', '#cf8d08'), scarf('#2f7fd1', '#2161a6'), scarf('#219a68', '#15754c'), ''] },
+ { n: 'Yuz', box: '158 100 84 78', v: [
+  eyes + '<path d="M182 151Q200 167 218 151" fill="none" stroke="#2b2352" stroke-width="4.500" stroke-linecap="round"/>',
+  '<circle cx="185" cy="126" r="5"/><path d="M208 128Q215 120 222 128" fill="none" stroke="#2b2352" stroke-width="4.500" stroke-linecap="round"/><path d="M182 150Q200 170 218 150Z" fill="#8c1d3c"/>',
+  '<circle cx="185" cy="125" r="8" fill="#fff" stroke="#2b2352" stroke-width="2.500"/><circle cx="215" cy="125" r="8" fill="#fff" stroke="#2b2352" stroke-width="2.500"/><circle cx="186" cy="126" r="4"/><circle cx="214" cy="126" r="4"/><ellipse cx="200" cy="158" rx="6" ry="8" fill="#8c1d3c"/>',
+  '<path d="M170 118h25v9q-12 11-25 0zM205 118h25v9q-12 11-25 0zM194 119h12v4h-12z"/><path d="M186 156Q202 162 216 151" fill="none" stroke="#2b2352" stroke-width="4.500" stroke-linecap="round"/>'] },
+ { n: "Qo'l", box: '80 100 250 140', v: [
+  sticks(twig + twigR),
+  sticks(twig + twigR) + '<path d="M306 262 290 118" stroke="#a9713f" stroke-width="7" stroke-linecap="round"/><path d="M276 122 268 70Q286 62 304 66L306 118Z" fill="#e7b655"/><path d="M280 104 276 74M290 102 288 70M299 100 299 72" stroke="#b9862c" stroke-width="2.500"/><path d="M275 114 306 110V119L277 123Z" fill="#d8263f"/>',
+  sticks(twig + twigR) + '<rect x="280" y="122" width="52" height="46" rx="4" fill="#2f7fd1"/><path d="M312 122h16q4 0 4 4v38q0 4-4 4h-16z" fill="#2161a6"/><path d="M301 122h9v46h-9zM280 140h52v8h-52z" fill="#ffd84d"/><path d="M305 122Q284 106 290 102 300 100 305 122 312 100 321 103 326 108 305 122Z" fill="#ffd84d"/>',
+  sticks(twig + twigR) + '<path d="M304 166C262 138 274 108 294 112 302 114 304 122 304 122S308 112 318 113C338 114 340 142 304 166Z" fill="#e5304c"/><path d="M286 122q-6 6-2 14" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>'] }
+];
+const WISH = [
+ ['Baraka', "Yangi yilingiz muborak! Uyingizga baraka, o'zingizga sog'lik tilayman."],
+ ['Orzular', "Yangi yilda hamma orzularing ushalsin! Men esa eriguncha seni kutaman."],
+ ['Talabaga', "Yangi yil muborak! Sessiyada baholaring tushmasin, faqat qor tushsin."],
+ ['Hazil', "Mendan ibrat ol: ozgina qor yeyman, lekin baribir semizman. Yangi yil muborak!"]
+];
+
+let S = { stage: 0, n: 0, g: 0, p: [0, 0, 0, 0, 0], to: '', from: '', text: WISH[0][1] };
+let got = null, tab = 0, x = 70, ang = 0, lo = 70, hi = 70, fly = null;
+const KEY = 'qorbola1', keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const clean = o => {
+  if (!o || typeof o !== 'object') return null;
+  const s = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  return { stage: Math.min(2, o.stage | 0), n: Math.max(0, Math.min(3, o.n | 0)), g: Math.max(0, Math.min(.99, +o.g || 0)),
+    p: PARTS.map((q, i) => { const k = o.p?.[i] | 0; return q.v[k] === undefined ? 0 : k; }), to: s(o.to, 20), from: s(o.from, 20), text: s(o.text, 90) };
+};
+
+// ---- Havolaga joylash va o'qish ----
+const pack = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([S.p.join(''), S.to.trim(), S.from.trim(), S.text.trim()])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unpack = t => { try {
+  const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+  return clean({ n: 3, p: [...a[0]].map(Number), to: a[1], from: a[2], text: a[3] });
+} catch { return null; } };
+
+// ---- Chizish ----
+function man() {
+  const d = got || S, done = got || S.n === 3;
+  let h = '';
+  if (done) h += PARTS[4].v[d.p[4]];
+  for (let i = 0; i < (done ? 3 : S.n); i++) h += ball(200, SPOT[i].y, SPOT[i].r, i * 70);
+  if (done) h += '<g fill="#33284f"><circle cx="200" cy="216" r="5"/><circle cx="200" cy="238" r="5"/><circle cx="200" cy="290" r="6"/></g>' + PARTS[2].v[d.p[2]] + `<g fill="#2b2352">${PARTS[3].v[d.p[3]]}</g>` + PARTS[1].v[d.p[1]] + PARTS[0].v[d.p[0]];
+  $('man').innerHTML = (done || S.n ? '<ellipse cx="212" cy="386" rx="92" ry="12" fill="#b4b8e4"/>' : '') + h;
+}
+const rad = () => 15 + (SPOT[Math.min(S.n, 2)].r - 15) * S.g;
+function roller() {
+  const on = !got && S.stage === 0 && S.n < 3;
+  $('hint').style.display = on && S.g < .15 && !S.n ? '' : 'none';
+  $('trail').setAttribute('d', on && hi - lo > 2 ? `M${lo} 414H${hi}` : '');
+  if (!on) return void ($('roll').innerHTML = '');
+  const r = rad();
+  $('roll').innerHTML = fly ? ball(fly.x, fly.y, r, ang) : `<ellipse cx="${x + r * .12}" cy="415" rx="${r}" ry="${r * .16}" fill="#a9ade0"/>` + ball(x, 415 - r, r, ang);
+  document.querySelectorAll('.bars i').forEach((e, i) => e.style.setProperty('--w', (i < S.n ? 100 : i === S.n ? S.g * 100 : 0) + '%'));
+}
+function move(to) {
+  if (fly || got || S.stage || S.n > 2) return;
+  const r = rad(); to = Math.max(20, Math.min(380, to));
+  const dx = to - x; x = to; ang += dx / r * 57.3; lo = Math.min(lo, x); hi = Math.max(hi, x);
+  S.g = Math.min(1, S.g + Math.min(60, Math.abs(dx)) / 1300);
+  if (S.g >= 1) hop(); else roller();
+}
+function hop() {
+  const a = { x, y: 415 - rad() }, b = SPOT[S.n], t0 = performance.now(), D = calm ? 1 : 520;
+  fly = { ...a }; buzz();
+  const f = t => {
+    const k = Math.min(1, Math.max(0, (t - t0) / D));
+    fly = { x: a.x + (200 - a.x) * k, y: a.y + (b.y - a.y) * k - Math.sin(k * Math.PI) * 90 };
+    if (k < 1) { roller(); return void requestAnimationFrame(f); }
+    fly = null; puff(200, b.y + b.r * .7); S.n++; S.g = 0; ang = 0; x = lo = hi = S.n % 2 ? 330 : 70;
+    $('tip').textContent = ['', "Zo'r! Endi o'rtasini dumalating", 'Oxirgisi: boshini dumalating'][S.n] || '';
+    if (S.n === 3) { S.stage = 1; buzz('ok'); show(); jump(); } else { man(); roller(); }
+    keep();
+  };
+  requestAnimationFrame(f);
+}
+const jump = () => { const m = $('man'); m.classList.remove('jump'); void m.getBoundingClientRect(); m.classList.add('jump'); };
+
+// ---- Ekranlar ----
+const press = (b, on) => b.setAttribute('aria-pressed', on);
+function dress() {
+  $('tabs').innerHTML = PARTS.map((q, i) => `<button data-i="${i}" aria-pressed="${i === tab}">${q.n}</button>`).join('');
+  const q = PARTS[tab];
+  $('opts').innerHTML = q.v.map((v, i) => `<button data-i="${i}" aria-pressed="${i === S.p[tab]}" aria-label="${q.n} ${i + 1}">${v ? `<svg viewBox="${q.box}" fill="#2b2352">${v}</svg>` : "Yo'q"}</button>`).join('');
+}
+let preview = false;
+function show() {
+  const st = got || preview ? 3 : S.stage, d = got || S;
+  ['rolling', 'dress', 'write', 'view'].forEach((id, i) => $(id).hidden = i !== st);
+  $('title').textContent = st === 3 ? (d.from.trim() ? d.from.trim() + ' sizga qorbola yubordi' : 'Sizga qorbola keldi') : ['Qorbola yasaymiz!', 'Endi kiyintiramiz', 'Kimga yuboramiz?'][st];
+  $('bubble').hidden = st !== 3;
+  if (st === 3) { $('hello').textContent = d.to.trim() ? `Salom, ${d.to.trim()}!` : 'Salom!'; $('say').textContent = d.text; }
+  $('backWrite').hidden = !preview; $('mine').hidden = preview;
+  $('vtip').textContent = preview ? "Do'stingiz shunday ko'radi" : 'Qorbolani bosing, u sakraydi';
+  // Xabar pufagi qorbolani yopmasligi uchun tepadan joy qoldiramiz
+  $('front').setAttribute('viewBox', st === 3 ? '0 -130 400 570' : '0 0 400 440');
+  if (st === 1) dress();
+  for (const i of ['to', 'from', 'text']) if ($(i).value !== S[i]) $(i).value = S[i];
+  man(); roller();
+}
+let tt; const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 3800); };
+
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = +b.dataset.i; dress(); } };
+$('opts').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.p[tab] = +b.dataset.i; [...$('opts').children].forEach(c => press(c, c === b)); man(); buzz(); keep(); };
+$('rand').onclick = () => { S.p = PARTS.map(q => Math.random() * q.v.length | 0); dress(); man(); jump(); keep(); };
+$('toWrite').onclick = () => { S.stage = 2; if (!S.from && inTg) S.from = (tg.initDataUnsafe?.user?.first_name || '').slice(0, 20); show(); keep(); };
+$('backDress').onclick = () => { S.stage = 1; show(); keep(); };
+$('look').onclick = () => { preview = true; show(); jump(); };
+$('backWrite').onclick = () => { preview = false; show(); };
+$('mine').onclick = () => { got = null; const f = S.from; S = { stage: 0, n: 0, g: 0, p: [0, 0, 0, 0, 0], to: '', from: f, text: WISH[0][1] }; x = lo = hi = 70; $('tip').textContent = "Qor to'pini chapga-o'ngga dumalating, u kattalashadi"; show(); keep(); };
+$('wish').innerHTML = WISH.map((w, i) => `<button data-i="${i}">${w[0]}</button>`).join('');
+$('wish').onclick = e => { const b = e.target.closest('button'); if (b) { S.text = $('text').value = WISH[b.dataset.i][1]; keep(); } };
+for (const i of ['to', 'from', 'text']) $(i).oninput = e => { S[i] = e.target.value; keep(); };
+$('send').onclick = () => {
+  const code = pack();
+  if (code.length > 512) return toast('Tabrikni biroz qisqartiring');
+  const web = /^https:$/.test(location.protocol) && !/claude/.test(location.hostname);
+  if (!BOT_LINK && !web) { preview = true; show(); jump(); return toast("Bu sinov nusxasi. Botga ulangach, shu tugma Telegramda do'stlar ro'yxatini ochadi"); }
+  const url = BOT_LINK ? `${BOT_LINK}?startapp=${code}` : `${location.origin}${location.pathname}#q-${code}`;
+  const share = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent((S.to.trim() ? S.to.trim() + ', senga' : 'Senga') + ' qorbola yasadim. Ochib ko\'r!');
+  if (inTg) tg.openTelegramLink(share); else location.href = share;
+};
+$('chan').onclick = e => { if (inTg) { e.preventDefault(); tg.openTelegramLink(e.currentTarget.href); } };
+
+// ---- Barmoq va klaviatura ----
+const F = $('front'), px = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(F.getScreenCTM().inverse());
+let last = null;
+F.onpointerdown = e => { const q = px(e); if (got || S.stage || preview) { jump(); buzz(); puff(q.x, q.y); return; } last = q.x; try { F.setPointerCapture(e.pointerId); } catch {} };
+F.onpointermove = e => { if (last === null) return; const q = px(e); move(x + q.x - last); last = q.x; };
+F.onpointerup = F.onpointercancel = () => { last = null; keep(); };
+F.onkeydown = e => { const d = { ArrowLeft: -30, ArrowRight: 30 }[e.key]; if (d) { e.preventDefault(); move(x + d); } else if ((e.key === 'Enter' || e.key === ' ') && (got || S.stage)) { e.preventDefault(); jump(); } };
+
+// ---- Qor yog'ishi ----
+const C = $('snow'), c = C.getContext('2d'); let W = 0, H = 1, bits = [];
+const flakes = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.6, s: Math.random() * 6 }));
+function puff(ux, uy) { if (calm) return; const m = F.getScreenCTM(), b = C.getBoundingClientRect(), q = new DOMPoint(ux, uy).matrixTransform(m); for (let i = 0; i < 26; i++) { const a = Math.random() * 6.3, v = 1 + Math.random() * 4; bits.push({ x: q.x - b.left, y: q.y - b.top, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, r: 2 + Math.random() * 3, l: 1 }); } }
+function paint(t = 0) {
+  c.clearRect(0, 0, W, H); c.fillStyle = '#fff';
+  for (const f of flakes) { if (!calm && H > 1) { f.y += (.5 + f.r * .35) / H; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } } c.globalAlpha = .45 + f.r * .14; c.beginPath(); c.arc(f.x * W + Math.sin(t / 1400 + f.s) * 14, f.y * H, f.r, 0, 7); c.fill(); }
+  bits = bits.filter(b => (b.l -= .025) > 0);
+  for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += .16; c.globalAlpha = b.l; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill(); }
+  if (!calm) requestAnimationFrame(paint);
+}
+const ro = new ResizeObserver(() => { const k = Math.min(2, devicePixelRatio || 1); W = C.clientWidth; H = C.clientHeight || 1; C.width = W * k; C.height = H * k; c.setTransform(k, 0, 0, k, 0, 0); if (calm) paint(); });
+ro.observe(C);
+$('stars').innerHTML = Array.from({ length: 34 }, (_, i) => `<circle cx="${(i * 197) % 800}" cy="${(i * 83) % 290}" r="${1 + i % 3 * .6}" opacity="${.5 + i % 4 * .12}"/>`).join('');
+
+// ---- Boshlash ----
+const start = data => {
+  let old = data?.S; if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  old = clean(old); if (old) { if (old.stage && old.n < 3) old.stage = 0; if (!old.stage && old.n === 3) old.stage = 1; S = old; }
+  const code = tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get('tgWebAppStartParam') || (location.hash.startsWith('#q-') ? location.hash.slice(3) : '');
+  if (code) got = unpack(code);
+  show();
+};
+window.claude?.hot?.snapshot?.(() => ({ S }));
+paint();
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
