@@ -114,6 +114,9 @@ input,textarea{width:100%;border:2px solid #cfd3ee;border-radius:12px;padding:9p
 {
 // ==== SOZLAMA: Mini App havolasi, masalan 'https://t.me/bot_nomi' ====
 const BOT_LINK = 'https://t.me/qorbola_yasash_bot';
+// GIF yuboradigan Google Apps Script manzili (bo'sh bo'lsa, oddiy havola yuboriladi)
+const API = '';
+const SITE = 'https://karimovyahyobek5119-commits.github.io/qorbola/';
 // ============================================================================
 
 const $ = i => document.getElementById(i);
@@ -171,10 +174,10 @@ const clean = o => {
 };
 
 // ---- Havolaga joylash va o'qish ----
-const pack = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([S.p.join(''), S.to.trim(), S.from.trim(), S.text.trim()])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const pack = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([S.p.join(''), S.to.trim(), S.from.trim(), Math.max(WISH.findIndex(w => w[1] === S.text.trim()), -1) + 1 || S.text.trim()])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unpack = t => { try {
   const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
-  return clean({ n: 3, p: [...a[0]].map(Number), to: a[1], from: a[2], text: a[3] });
+  return clean({ n: 3, p: [...a[0]].map(Number), to: a[1], from: a[2], text: typeof a[3] === 'number' ? WISH[a[3] - 1]?.[1] : a[3] });
 } catch { return null; } };
 
 // ---- Chizish ----
@@ -250,18 +253,80 @@ $('toWrite').onclick = () => { S.stage = 2; if (!S.from && inTg) S.from = (tg.in
 $('backDress').onclick = () => { S.stage = 1; show(); keep(); };
 $('look').onclick = () => { preview = true; show(); jump(); };
 $('backWrite').onclick = () => { preview = false; show(); };
-$('mine').onclick = () => { got = null; const f = S.from; S = { stage: 0, n: 0, g: 0, p: [0, 0, 0, 0, 0], to: '', from: f, text: WISH[0][1] }; x = lo = hi = 70; $('tip').textContent = "Qor to'pini chapga-o'ngga dumalating, u kattalashadi"; show(); keep(); };
+$('mine').onclick = () => { if (!inTg && BOT_LINK && location.hash.startsWith('#q-')) { location.href = BOT_LINK + '?startapp'; return; } got = null; const f = S.from; S = { stage: 0, n: 0, g: 0, p: [0, 0, 0, 0, 0], to: '', from: f, text: WISH[0][1] }; x = lo = hi = 70; $('tip').textContent = "Qor to'pini chapga-o'ngga dumalating, u kattalashadi"; show(); keep(); };
 $('wish').innerHTML = WISH.map((w, i) => `<button data-i="${i}">${w[0]}</button>`).join('');
 $('wish').onclick = e => { const b = e.target.closest('button'); if (b) { S.text = $('text').value = WISH[b.dataset.i][1]; keep(); } };
 for (const i of ['to', 'from', 'text']) $(i).oninput = e => { S[i] = e.target.value; keep(); };
-$('send').onclick = () => {
-  const code = pack();
-  if (code.length > 512) return toast('Tabrikni biroz qisqartiring');
+const hi2 = () => (S.to.trim() ? S.to.trim() + ', senga' : 'Senga') + ' qorbola yasadim!';
+function sendLink(code) {
   const web = /^https:$/.test(location.protocol) && !/claude/.test(location.hostname);
-  if (!BOT_LINK && !web) { preview = true; show(); jump(); return toast("Bu sinov nusxasi. Botga ulangach, shu tugma Telegramda do'stlar ro'yxatini ochadi"); }
-  const url = BOT_LINK ? `${BOT_LINK}?startapp=${code}` : `${location.origin}${location.pathname}#q-${code}`;
-  const share = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent((S.to.trim() ? S.to.trim() + ', senga' : 'Senga') + ' qorbola yasadim. Ochib ko\'r!');
+  if (!BOT_LINK && !web) { preview = true; show(); jump(); return toast('Bu sinov nusxasi'); }
+  const url = `${SITE}s/${S.p.join('')}#q-${code}`; // rasmli sahifa: Telegram katta rasm ko'rsatadi
+  const share = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(hi2() + " Ochib ko'r!");
   if (inTg) tg.openTelegramLink(share); else location.href = share;
+}
+
+// ---- Jonli GIF yasash ----
+const GIFLIB = 'https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js';
+const pic = svg => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+const lines = (g, t, w) => { const out = ['']; for (const x of t.split(/\s+/)) { const n = out.at(-1) ? out.at(-1) + ' ' + x : x; if (g.measureText(n).width > w && out.at(-1)) out.push(x); else out[out.length - 1] = n; } return out; };
+async function makeGif() {
+  const { GIFEncoder, quantize } = await import(GIFLIB);
+  try { await Promise.all([document.fonts.load('600 24px Fredoka'), document.fonts.load('17px Fredoka')]); } catch {}
+  const W = 400, H = 500, N = 18, ns = 'xmlns="http://www.w3.org/2000/svg"';
+  man();
+  const bg = await pic(`<svg ${ns} width="${W}" height="${H}" viewBox="120 60 512 640" preserveAspectRatio="xMidYMax slice">${$('back').innerHTML}</svg>`);
+  const fg = await pic(`<svg ${ns} width="${W}" height="${H}" viewBox="-24 -120 448 560">${$('front').querySelector('defs').outerHTML}<path d="M-100 372Q60 352 200 366T500 366V600H-100Z" fill="url(#gr)"/><ellipse cx="212" cy="386" rx="92" ry="12" fill="#b4b8e4"/></svg>`);
+  const body = await pic(`<svg ${ns} width="${W}" height="${H}" viewBox="-24 -120 448 560">${$('front').querySelector('defs').outerHTML}${$('man').innerHTML.replace(/^<ellipse[^>]*>(<\/ellipse>)?/, '')}</svg>`);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', { willReadFrequently: true }), gif = GIFEncoder(); let pal;
+  // Har rang doim bitta palitra rangiga tushadi, shunda kadrlar miltillamaydi
+  const seen = new Int16Array(65536).fill(-1);
+  const map = d => { const o = new Uint8Array(W * H); for (let i = 0, j = 0; j < o.length; i += 4, j++) {
+    const r5 = d[i] >> 3, g6 = d[i + 1] >> 2, b5 = d[i + 2] >> 3, k = r5 << 11 | g6 << 5 | b5;
+    if (seen[k] < 0) { const r = r5 << 3 | r5 >> 2, gg = g6 << 2 | g6 >> 4, b = b5 << 3 | b5 >> 2; let best = 1e9; pal.forEach((c, n) => { const e = (c[0] - r) ** 2 + (c[1] - gg) ** 2 + (c[2] - b) ** 2; if (e < best) { best = e; seen[k] = n; } }); }
+    o[j] = seen[k]; } return o; };
+  const fl = Array.from({ length: 13 }, (_, i) => ({ x: (i * 157 + 23) % W, y: (i * 71) % 125, r: 1.6 + i % 3 * .9 }));
+  const head = S.to.trim() ? `Salom, ${S.to.trim()}!` : 'Salom!';
+  g.font = '17px Fredoka, sans-serif'; const tx = lines(g, S.text.trim(), W - 72).slice(0, 5);
+  const bh = 44 + tx.length * 21;
+  for (let f = 0; f < N; f++) {
+    const p = f / N, up = Math.max(0, Math.sin(p * Math.PI * 4)) * (p < .5 ? 12 : 0), rot = Math.sin(p * Math.PI * 2) * .035;
+    g.drawImage(bg, 0, 0, W, H); g.drawImage(fg, 0, 0, W, H);
+    g.save(); g.translate(200, 452 - up); g.rotate(rot); g.drawImage(body, -200, -452, W, H); g.restore();
+    g.fillStyle = '#fff';
+    for (const q of fl) for (let k = -1; k < 4; k++) { g.beginPath(); g.arc(q.x + Math.sin(p * 6.283 + q.y) * 4, q.y + (k + p) * 125, q.r, 0, 7); g.fill(); }
+    g.beginPath(); g.moveTo(34, 12); g.arcTo(W - 16, 12, W - 16, 12 + bh, 18); g.arcTo(W - 16, 12 + bh, 16, 12 + bh, 18); g.arcTo(16, 12 + bh, 16, 12, 18); g.arcTo(16, 12, W - 16, 12, 18); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(190, 11 + bh); g.lineTo(200, 22 + bh); g.lineTo(210, 11 + bh); g.fill();
+    g.fillStyle = '#2b2352'; g.textAlign = 'center';
+    g.font = '600 22px Fredoka, sans-serif'; g.fillText(head, W / 2, 39);
+    g.font = '17px Fredoka, sans-serif'; tx.forEach((t, i) => g.fillText(t, W / 2, 62 + i * 21));
+    const d = g.getImageData(0, 0, W, H).data;
+    if (!pal) { pal = quantize(d, 255); pal.push([255, 255, 255]); }
+    gif.writeFrame(map(d), W, H, { palette: f ? undefined : pal, delay: 100 });
+    if (f % 3 === 2) await new Promise(r => setTimeout(r));
+  }
+  gif.finish(); return gif.bytes();
+}
+const b64 = u => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(new Blob([u])); });
+let ready = null; // tayyor xabar: bir xil tabrik qayta yuborilsa, qaytadan yasalmaydi
+async function prepare(code) {
+  if (ready?.code === code && Date.now() - ready.t < 4 * 60e3) return ready.id;
+  const gif = await b64(await makeGif()), body = JSON.stringify({ init: tg.initData, gif, code, text: `${hi2()} ⛄${S.from.trim() ? '\n— ' + S.from.trim() : ''}` });
+  const ask = async () => (await fetch(API, { method: 'POST', body })).json();
+  let a = await ask();
+  if (a.need === 'write' && await new Promise(r => tg.requestWriteAccess(r))) a = await ask();
+  if (!a.id) throw new Error(a.error || a.need || 'javob yo\'q');
+  ready = { code, id: a.id, t: Date.now() }; return a.id;
+}
+$('send').onclick = async () => {
+  const code = pack(), b = $('send');
+  if (code.length > 512) return toast('Tabrikni biroz qisqartiring');
+  if (!API || !inTg || !tg.isVersionAtLeast?.('8.0')) return sendLink(code);
+  b.disabled = true; b.textContent = 'Tayyorlanyapti...';
+  try { const id = await prepare(code); tg.shareMessage(id, ok => { if (ok) { ready = null; buzz('ok'); toast('Qorbola yuborildi!'); } }); }
+  catch (e) { console.error(e); toast("GIF tayyor bo'lmadi, havola yuboramiz"); setTimeout(() => sendLink(code), 1200); }
+  finally { b.disabled = false; b.textContent = 'Yuborish'; }
 };
 $('chan').onclick = e => { if (inTg) { e.preventDefault(); tg.openTelegramLink(e.currentTarget.href); } };
 
