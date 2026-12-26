@@ -100,7 +100,7 @@ details ul{margin:0;padding:0;list-style:none;columns:2;column-gap:16px}details 
 import * as T from 'three';
 // ==== SOZLAMA ====
 const APP = 'https://t.me/qorbola_yasash_bot/oyin'; // do'stga boradigan havola
-const API = '';                                     // rasm va tugmali xabar yuboradigan skript (bo'sh bo'lsa, havola)
+const API = 'https://script.google.com/macros/s/AKfycbxuMEAs533_yoa_VtKB3CIIHKXNXfPWsqYH34n26JR51_GbXhrBus2QF-FtI2Z3PjQL/exec';                                     // rasm va tugmali xabar yuboradigan skript (bo'sh bo'lsa, havola)
 // =================
 const $ = i => document.getElementById(i), PI = Math.PI;
 const tg = window.Telegram?.WebApp, inTg = !!tg?.initData;
@@ -189,13 +189,14 @@ const clean = o => {
 };
 // ---- Havola kodi: qisqa ko'rinish, eski (JSON) havolalar ham ochiladi ----
 const bar = s => s.replace(/\|/g, '/').trim();
+const ME = (inTg && tg.initDataUnsafe?.user?.id) || 0;
 const pack = () => { const w = WISH.findIndex(q => q[1] === S.text.trim());
-  return btoa(String.fromCharCode(...new TextEncoder().encode([S.p.join(''), bar(S.to), bar(S.from), w < 0 ? '!' + bar(S.text) : w].join('|')))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  return btoa(String.fromCharCode(...new TextEncoder().encode([S.p.join(''), bar(S.to), bar(S.from), w < 0 ? '!' + bar(S.text) : w, ME ? ME.toString(36) : ''].join('|')))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unpack = t => { try {
   const s = new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
   const a = s[0] === '[' ? JSON.parse(s) : s.split('|'), x = a[3];
   const text = typeof x === 'number' ? WISH[x - 1]?.[1] : s[0] === '[' ? x : x[0] === '!' ? x.slice(1) : WISH[+x]?.[1];
-  return /^\d{5}$/.test(a[0]) ? clean({ n: 3, p: [...a[0]].map(Number), to: a[1], from: a[2], text }) : null;
+  const o = /^\d{5}$/.test(a[0]) ? clean({ n: 3, p: [...a[0]].map(Number), to: a[1], from: a[2], text }) : null; if (o && /^[0-9a-z]{4,11}$/.test(a[4] || '')) o.by = parseInt(a[4], 36); return o;
 } catch { return null; } };
 
 // ======================= 3D SAHNA =======================
@@ -407,8 +408,11 @@ function stepWheel(dt) { const w = wheel; if (w.on) for (let i = 0; i < 6; i++) 
   const f = phase(), hit = f > .8 && (w.on || w.drag !== null) ? (f - .8) / .2 * .5 : f < .2 && w.w < 0 ? -(.2 - f) / .2 * .5 : null; if (hit !== null && Math.abs(w.w) < 7) { w.fl = hit; w.fv = 0; } else if (hit !== null) w.fl = .32 + Math.random() * .16; else { w.fv += (-w.fl * 900 - w.fv * 16) * Math.min(dt, .02); w.fl += w.fv * Math.min(dt, .02); }
   disc.rotation.z = -w.th; flap.rotation.z = Math.max(-.6, Math.min(.6, w.fl)); }
 const index = () => ((Math.round(-wheel.th / STEP) % N) + N) % N;
-function launch(v) { if (wheel.on || done) return; audio(); wheel.w = Math.max(9, Math.min(19, v)); wheel.on = true; $('spin').disabled = true; $('vtip').textContent = 'Aylanyapti...'; }
-function ended() { const i = index(); done = { i }; if (got) store('yutuq:' + gotCode, i); win(); buzz('ok'); confetti(); result(); }
+// Yuborgan odamga botdan xabar: "aylantiryapti" va "yutdi"
+const tellBot = (ev, gift) => { if (!API || !inTg || !got?.by) return Promise.resolve(); return fetch(API, { method: 'POST', keepalive: true, body: JSON.stringify({ init: tg.initData, ev, gift, by: got.by, code: gotCode }) }).then(r => r.json()).catch(() => null); };
+let spinMsg = null;
+function launch(v) { if (wheel.on || done) return; audio(); wheel.w = Math.max(9, Math.min(19, v)); wheel.on = true; spinMsg = tellBot('spin'); $('spin').disabled = true; $('vtip').textContent = 'Aylanyapti...'; }
+function ended() { const i = index(); done = { i }; if (got) { store('yutuq:' + gotCode, i); (spinMsg || Promise.resolve()).then(() => tellBot('won', i)); } win(); buzz('ok'); confetti(); result(); }
 function result() { const q = GIFTS[done.i], d = look(); $('gift').hidden = false; $('gKind').textContent = GK[q[0]]; $('gName').textContent = q[2]; $('gText').textContent = q[3]; $('vtip').textContent = (d.from.trim() || "Do'stingiz") + (q[0] === 'r' ? ' sizga beradi:' : ' sizga olib beradi:'); if (preview) $('vtip').textContent = 'Sinov: do\'stingizga shunaqa chiqadi'; $('spin').disabled = false; $('spin').hidden = !preview; $('tell').hidden = preview; $('spin').textContent = 'Yana sinash'; }
 
 // ---- Uchqunlar ----
@@ -482,7 +486,8 @@ function go(url, text) { const s = 'https://t.me/share/url?url=' + encodeURIComp
 const hi2 = () => (S.to.trim() ? S.to.trim() + ', senga' : 'Senga') + (S.p[4] === 4 ? " qorbola yasadim, qo'lida sovg'ali baraban bor! Aylantirib ko'r 🎁" : " qorbola yasadim! Ochib ko'r ⛄");
 function link() { if (photo && PWISH.some(q => q[1] === S.text)) { const t = S.text; S.text = WISH[0][1]; const c = pack(); S.text = t; return go(`${APP}?startapp=${c}`, hi2()); } go(`${APP}?startapp=${pack()}`, hi2()); }
 async function prepare() { const c = await makeCard(), img = c.toDataURL('image/jpeg', .88).split(',')[1], body = JSON.stringify({ init: tg.initData, img, code: pack(), wheel: S.p[4] === 4, text: hi2() + (S.from.trim() ? '\n— ' + S.from.trim() : '') }), ask = async () => (await fetch(API, { method: 'POST', body })).json(); let a = await ask(); if (a.need === 'write' && await new Promise(r => tg.requestWriteAccess(r))) a = await ask(); if (!a.id) throw new Error(a.error || a.need || 'javob kelmadi'); return a.id; }
-$('send').onclick = async () => { if (pack().length > 512) return toast('Tabrikni biroz qisqartiring'); const b = $('send'); if (!API || !inTg || !tg.isVersionAtLeast?.('8.0')) return photoOn() ? openSheet() : link();
+const allow = () => new Promise(r => { if (!API || !inTg || S.p[4] !== 4 || store('ruxsat') || !tg.isVersionAtLeast?.('6.9')) return r(); try { tg.requestWriteAccess(ok => { if (ok) store('ruxsat', 1); r(); }); } catch { r(); } });
+$('send').onclick = async () => { await allow(); if (pack().length > 512) return toast('Tabrikni biroz qisqartiring'); const b = $('send'); if (!API || !inTg || !tg.isVersionAtLeast?.('8.0')) return photoOn() ? openSheet() : link();
   b.disabled = true; b.textContent = 'Tayyorlanyapti...'; try { tg.shareMessage(await prepare(), ok => { if (ok) { buzz('ok'); toast('Yuborildi!'); } }); } catch (e) { console.error(e); if (photoOn()) openSheet(); else link(); } finally { b.disabled = false; b.textContent = 'Yuborish'; } };
 
 // ---- Barmoq va klaviatura ----
