@@ -89,6 +89,7 @@ details ul{margin:0;padding:0;list-style:none;columns:2;column-gap:16px}details 
 <details id="list" hidden><summary>Barabanda nimalar bor?</summary><ul id="all"></ul></details>
 <div class="row"><button id="backWrite">Orqaga</button><button id="mine">Men ham yasayman</button><button class="go" id="spin">Barabanni aylantirish</button><button class="go" id="tell" hidden>Sovg'ani so'rash</button></div></section>
 <p id="foot">Muallif: <a id="chan" href="https://t.me/yahyobek_frilans" target="_blank" rel="noopener">Yahyobek Frilans</a></p>
+<button id="stat" hidden style="display:block;width:100%;margin-top:6px;padding:6px 10px;font-size:15px"></button>
 </div>
 <div id="sheet" hidden><p>Rasm tayyor! Bosib turib saqlang va do'stingizga yuboring</p><img id="card" alt="Tayyor tabrik rasmi"><div class="row"><button id="closeSheet">Yopish</button><button id="shareLink">Havola yuborish</button><button class="go" id="sharePic">Rasmni ulashish</button></div></div>
 <div id="toast" role="status" hidden></div>
@@ -410,6 +411,11 @@ function stepWheel(dt) { const w = wheel; if (w.on) for (let i = 0; i < 6; i++) 
 const index = () => ((Math.round(-wheel.th / STEP) % N) + N) % N;
 // Yuborgan odamga botdan xabar: "aylantiryapti" va "yutdi"
 const tellBot = (ev, gift) => { if (!API || !inTg || !got?.by) return Promise.resolve(); return fetch(API, { method: 'POST', keepalive: true, body: JSON.stringify({ init: tg.initData, ev, gift, by: got.by, code: gotCode }) }).then(r => r.json()).catch(() => null); };
+// Hisoblagich: son faqat bot egasiga qaytadi
+const ping = ev => !API || !inTg ? Promise.resolve() : fetch(API, { method: 'POST', keepalive: true, body: JSON.stringify({ init: tg.initData, ev }) }).then(r => r.json()).catch(() => null);
+const visit = () => ping('open').then(r => { const t = r?.stat; if (!t) return; $('stat').hidden = false; $('stat').textContent = `👥 Jami ${t.total}  •  bugun +${t.today}  •  yuborildi ${t.sent}  •  aylandi ${t.spins}  ↻`; });
+$('stat').onclick = () => { $('stat').textContent = 'Yangilanyapti...'; visit(); };
+visit();
 let spinMsg = null;
 function launch(v) { if (wheel.on || done) return; audio(); wheel.w = Math.max(9, Math.min(19, v)); wheel.on = true; spinMsg = tellBot('spin'); $('spin').disabled = true; $('vtip').textContent = 'Aylanyapti...'; }
 function ended() { const i = index(); done = { i }; if (got) { store('yutuq:' + gotCode, i); (spinMsg || Promise.resolve()).then(() => tellBot('won', i)); } win(); buzz('ok'); confetti(); result(); }
@@ -488,7 +494,7 @@ function link() { if (photo && PWISH.some(q => q[1] === S.text)) { const t = S.t
 async function prepare() { const c = await makeCard(), img = c.toDataURL('image/jpeg', .88).split(',')[1], body = JSON.stringify({ init: tg.initData, img, code: pack(), wheel: S.p[4] === 4, text: hi2() + (S.from.trim() ? '\n— ' + S.from.trim() : '') }), ask = async () => (await fetch(API, { method: 'POST', body })).json(); let a = await ask(); if (a.need === 'write' && await new Promise(r => tg.requestWriteAccess(r))) a = await ask(); if (!a.id) throw new Error(a.error || a.need || 'javob kelmadi'); return a.id; }
 const allow = () => new Promise(r => { if (!API || !inTg || S.p[4] !== 4 || store('ruxsat') || !tg.isVersionAtLeast?.('6.9')) return r(); try { tg.requestWriteAccess(ok => { if (ok) store('ruxsat', 1); r(); }); } catch { r(); } });
 $('send').onclick = async () => { await allow(); if (pack().length > 512) return toast('Tabrikni biroz qisqartiring'); const b = $('send'); if (!API || !inTg || !tg.isVersionAtLeast?.('8.0')) return photoOn() ? openSheet() : link();
-  b.disabled = true; b.textContent = 'Tayyorlanyapti...'; try { tg.shareMessage(await prepare(), ok => { if (ok) { buzz('ok'); toast('Yuborildi!'); } }); } catch (e) { console.error(e); if (photoOn()) openSheet(); else link(); } finally { b.disabled = false; b.textContent = 'Yuborish'; } };
+  b.disabled = true; b.textContent = 'Tayyorlanyapti...'; try { tg.shareMessage(await prepare(), ok => { if (ok) { buzz('ok'); toast('Yuborildi!'); ping('sent'); } }); } catch (e) { console.error(e); if (photoOn()) openSheet(); else link(); } finally { b.disabled = false; b.textContent = 'Yuborish'; } };
 
 // ---- Barmoq va klaviatura ----
 const ray = new T.Raycaster(), hitP = (e, plane) => { const b = cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); return ray.ray.intersectPlane(plane, new T.Vector3()); };
